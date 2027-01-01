@@ -8,4 +8,4 @@ Drag or use WASD or arrow keys to steer. Keep a target within the green sight fo
 
 The jet uses standard metallic and rough materials. Ridged rock meshes, instanced trees and towers, lit window textures, explosion particles, a 30-component wave shader, a screen-space mirrored color pass over city and ocean, a ray-marched vapor shell, layered cloud sprites, translucent light shafts and horizontal exhaust flares follow the eleven cues in the supplied reel. The reflected color lookup approximates geometry and the clouds and light shafts use sprites. City windows use a generated texture without interiors or traffic.
 
-Three.js r160 is bundled locally under the included MIT license.
+Three.js r160 is bundled locally under the included THREE-LICENSE.

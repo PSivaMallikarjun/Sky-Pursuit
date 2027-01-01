@@ -359,7 +359,7 @@ function menu(state) {
     state === "pause" ? "Paused" : kills >= 12 ? "Victory" : "Jet down";
   $("p").textContent =
     kills + " of 12 jets intercepted   •   " + Math.floor(d) + " m flown";
-  $("#start").textContent = state === "pause" ? "RESUME　▶" : "FLY AGAIN　▶";
+  $("#start").textContent = state === "pause" ? "RESUME" : "FLY AGAIN";
   best();
 }
 $("#start").onclick = () => {
