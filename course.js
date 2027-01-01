@@ -28,13 +28,14 @@ export function createTrial(start,day,precision=false){
   let gates=Array.from({length:8},(_,i)=>({
     distance:start+100+i*95,x:i===0?0:Math.round((rand()-.5)*36),y:Math.round(19+rand()*22)
   }));
-  return {gates,index:0,hits:0,penalty:0,elapsed:0,start,day,precision};
+  return {samples:[],gates,index:0,hits:0,penalty:0,elapsed:0,start,day,precision};
 }
 export function advanceTrial(trial,state){
   if(!trial)return false;
   while(trial.index<trial.gates.length && state.distance>=trial.gates[trial.index].distance){
     let g=trial.gates[trial.index];
     if(Math.hypot(state.x-g.x,state.y-g.y)<=(trial.precision?5:7))trial.hits++;else trial.penalty+=3;
+    trial.samples.push({ms:Math.round(trial.elapsed*1000),x:state.x,y:state.y});
     trial.index++;
   }
   return trial.index===trial.gates.length;

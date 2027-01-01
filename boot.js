@@ -115,6 +115,7 @@ $("home").onclick=()=>{setMode("menu");step("choose");$("message").textContent="
 $("fire").addEventListener("pointerdown",e=>{firing=true;e.target.setPointerCapture(e.pointerId)});
 for(const k of ["pointerup","lostpointercapture","pointercancel"])$("fire").addEventListener(k,()=>firing=false);
 function setMode(m){
+  $("submitRun").hidden=true;
   firing=false;boostHeld=false;
   $("home").hidden=!["pause","result"].includes(m);
   $("fire").hidden=!battle;$("combat").hidden=!battle||m!=="play";
@@ -271,6 +272,27 @@ function loop(now){
       $("resultText").textContent=trial.hits+"/8 gates · "+total.toFixed(2)+" s (including "+trial.penalty+" s penalty) · Best "+getBest().toFixed(2)+" s";
       $("message").textContent=previous&&total>=previous?"":"New personal best";
       $("share").hidden=false;
+      if(document.documentElement?.hasAttribute("data-scores")){
+        const current=result;
+        const payload={day:trial.day-zone*31-(precision?10000:0),zone,precision,gates:trial.samples};
+        const button=$("submitRun");
+        button.hidden=false;button.disabled=false;
+        button.onclick=async()=>{
+          button.disabled=true;
+          try{
+            const response=await fetch("/api/trials",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:AbortSignal.timeout(8000)});
+            if(!response.ok)throw Error();
+            const {ms,top}=await response.json();
+            if(current!==result||mode!=="result")return;
+            const rank=top.indexOf(ms);
+            $("message").textContent=(rank<0?"Outside top 10":"Daily #"+(rank+1))+" · Fastest "+(top[0]/1000).toFixed(3)+" s";
+            button.hidden=true;
+          }catch{
+            if(current!==result||mode!=="result")return;
+            button.disabled=false;$("message").textContent="Time not posted. Check connection and trial date.";
+          }
+        };
+      }
     }
   }
   audioUpdate();

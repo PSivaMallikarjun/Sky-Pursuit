@@ -31,6 +31,7 @@ flowchart TD
   H -->|Hull lost| R[Results and replay]
   H -->|Yes| I{Another sector selected?}
   F --> J[Record time and penalties]
+  J -->|Server build on final results| P[Optionally post sector time]
   J --> I
   I -->|Yes| K[Launch next sector in same mode]
   I -->|No| R
@@ -44,6 +45,10 @@ flowchart LR
   UI[index.html and touch controls] --> Loop[boot.js frame loop]
   Loop <--> AI[squad.js targeting and damage]
   Loop <--> Race[course.js gate scoring]
+  Loop -->|Optional Post Time| API[Go HTTP server]
+  API -->|Eight gate samples| Rust[Rust scorer]
+  Rust -->|Validated time| API
+  API --> Disk[(Daily top ten on disk)]
   Loop --> Storage[(Browser best times)]
   Loop --> Audio[Web Audio stereo effects and compressor]
   Loop --> Scene[scene.js camera and lighting]
@@ -93,7 +98,7 @@ The WebGL path combines procedural paint, bump and roughness maps with a reflect
 
 ## Run locally
 
-Serve the repository root with `python3 -m http.server 8000` and open http://localhost:8000/. The game uses local ES modules and bundled Three.js. No backend or build step is required.
+Serve the repository root with `python3 -m http.server 8000` and open http://localhost:8000/. The game uses local ES modules and bundled Three.js. This static mode works offline after loading and keeps scores in the browser. Run the optional server below for shared daily times.
 
 ## Verification
 
@@ -121,3 +126,37 @@ Everyone is welcome to playtest, share ideas or submit changes. You can play wit
 - **Playtest** — [Open the FPS build](https://sky-pursuit.wildcape16.chatgpt.site/?stats=1), fly a sector and [share your results](https://github.com/PSivaMallikarjun/Sky-Pursuit/issues/new?title=Playtest%20-%20). Include your device, browser, renderer, sector and frame rate. For sound feedback, mention headphones or speakers and which effects were hard to hear.
 - **Report a bug** — [Check existing issues](https://github.com/PSivaMallikarjun/Sky-Pursuit/issues) first. Include steps to reproduce, expected behavior and what happened. Remove personal information from screenshots.
 - **Submit a change** — [Fork Sky Pursuit](https://github.com/PSivaMallikarjun/Sky-Pursuit/fork), create a branch and follow [Run locally](#run-locally). Run the [tests](#verification), then [open a pull request](https://github.com/PSivaMallikarjun/Sky-Pursuit/compare) against main. Describe what changed and how you tested it.
+
+## Shared daily trials
+
+The [public game](https://sky-pursuit.wildcape16.chatgpt.site/) runs in static mode. The container serves the same game with **Post Time** enabled after a daily trial. In All Levels, only the final sector can be posted. Posting sends eight timestamps and aircraft coordinates, sector, UTC day and precision setting. There are no pilot accounts.
+
+```sh
+docker build -t sky-pursuit .
+docker run --rm -p 8080:8080 -v sky-times:/app/data sky-pursuit
+```
+
+Open http://localhost:8080/. The server listens on PORT (default 8080). Use a single instance with a writable persistent volume at /app/data. Run `node backend/check.mjs` against a disposable test instance from the repository root. This writes sample scores. Set BASE_URL to change the test target.
+
+```mermaid
+sequenceDiagram
+  actor Pilot
+  participant Game
+  participant Go as Go HTTP API
+  participant Rust as Rust scoring process
+  participant File as Daily JSON file
+  Pilot->>Game: Post Time
+  Game->>Go: POST /api/trials
+  Go->>Rust: Day, sector, precision and gate samples
+  Rust->>Rust: Rebuild gates and check movement
+  alt Invalid flight
+    Rust-->>Go: Reject
+    Go-->>Game: 422
+  else Valid flight
+    Rust-->>Go: Hits and penalized milliseconds
+    Go->>File: Save changed top ten by atomic rename
+    Go-->>Game: Time, hits and ten fastest distinct times
+  end
+```
+
+GET /health reports HTTP liveness. The server partitions results by UTC day, sector and precision, replacing the previous day on the first new score. It retains only distinct times. The Rust checks catch impossible gate transitions and recompute penalties, but cannot prove that a person flew the run. For a competitive launch, add authentication, replay verification and per-client rate limiting. Use TLS at the public ingress.
