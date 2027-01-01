@@ -110,7 +110,7 @@ func main() {
 		log.Fatal(err)
 	}
 	mux := http.NewServeMux()
-	mux.HandleFunc("POST /api/trials", submit)
+	mux.Handle("POST /api/trials", newRateLimiter(120, 4096).wrap(http.HandlerFunc(submit)))
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) { fmt.Fprintln(w, "ok") })
 	files := http.FileServer(http.Dir("public"))
 	mux.Handle("GET /", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
