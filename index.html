@@ -1,213 +1,130 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1,user-scalable=no"
-  /><link rel="icon" href="data:," /><title>Sky Pursuit • Jet Combat</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 0;
-      background: #152039;
-      color: white;
-      font: bold 13px Arial;
-      touch-action: none;
-      overflow: hidden;
-      user-select: none;
-    }
-    canvas,
-    #sky,
-    #shade,
-    header,
-    main,
-    footer,
-    #hud,
-    #aim {
-      position: absolute;
-    }
-    canvas,
-    #sky,
-    #shade {
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-    #sky {
-      background:
-        radial-gradient(
-          circle at 68% 44%,
-          #fffde0 0 2%,
-          #ffcc87 3%,
-          transparent 19%
-        ),
-        linear-gradient(#21436c, #97acbb 24%, #ffae82 42%, #ffdfa3 52%, #826370);
-    }
-    #shade {
-      background:
-        linear-gradient(90deg, #071527df, transparent 65%),
-        linear-gradient(transparent 65%, #071323dd);
-      pointer-events: none;
-    }
-    header,
-    footer,
-    #hud {
-      left: 5%;
-      right: 5%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      letter-spacing: 2px;
-    }
-    header {
-      top: 5%;
-      font-style: italic;
-      font-size: 16px;
-    }
-    b {
-      color: #ff752e;
-    }
-    header b {
-      display: inline-block;
-      transform: skew(-25deg);
-      background: #ff7028;
-      width: 9px;
-      height: 17px;
-      box-shadow:
-        -12px 0 #ff7028,
-        -24px 0 #ff7028;
-      margin: 0 10px 0 27px;
-      vertical-align: bottom;
-    }
-    main {
-      left: 6%;
-      top: 48%;
-      transform: translateY(-50%);
-    }
-    small,
-    footer,
-    #hud {
-      font: bold 12px monospace;
-      letter-spacing: 2px;
-    }
-    small {
-      color: #ffab65;
-    }
-    h1 {
-      font: italic 1000 min(8vw, 16vh)/0.88 Arial;
-      letter-spacing: -0.055em;
-      margin: 22px 0;
-      text-transform: uppercase;
-      transform: scaleX(0.86);
-      transform-origin: left;
-      text-shadow: 0 5px 25px #10223445;
-    }
-    p {
-      font: 16px/1.6 Arial;
-      color: #edf4ff;
-      margin: 24px 0 32px;
-      max-width: 350px;
-    }
-    button {
-      cursor: pointer;
-      background: #ff742e;
-      border: 0;
-      padding: 18px 32px;
-      color: #101928;
-      font: bold italic 16px Arial;
-      letter-spacing: 1px;
-      clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
-    }
-    button:hover {
-      background: #ffab61;
-    }
-    header button,
-    #pause {
-      background: #10192c99;
-      color: white;
-      border: 1px solid #ffffff66;
-      clip-path: none;
-      padding: 10px 14px;
-      font: bold 12px monospace;
-    }
-    footer {
-      bottom: 5%;
-      font-size: 11px;
-    }
-    #hud {
-      top: 5%;
-      text-shadow: 0 1px 3px black;
-    }
-    #aim {
-      width: 38px;
-      height: 38px;
-      border: 2px solid;
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
-      text-align: center;
-      line-height: 34px;
-      pointer-events: none;
-    }
-    #aim:after {
-      content: "+";
-    }
-    [hidden] {
-      display: none !important;
-    }
-    @media (max-width: 700px) {
-      main {
-        top: 17%;
-        transform: none;
-      }
-      h1 {
-        font-size: 13vw;
-        margin: 12px 0;
-      }
-      p {
-        font-size: 14px;
-        max-width: 280px;
-        margin: 14px 0;
-      }
-      footer,
-      #hud {
-        letter-spacing: 0;
-        font-size: 10px;
-      }
-      #shade {
-        background: linear-gradient(#071629bd, transparent 58%, #071629ae);
-      }
-      header {
-        font-size: 13px;
-      }
-    }
-    #pause,#sound{min-width:44px;min-height:44px}
-    @media(max-height:480px){main{top:52%;transform:translateY(-50%)} h1{font-size:12vh;margin:8px 0}p{font-size:14px;margin:10px 0;line-height:1.3}#start{padding:13px 25px}header,footer{font-size:10px}header{top:2%}footer{bottom:2%}}
-    @media(max-width:420px){footer{letter-spacing:0;font-size:9px}}
-  </style>
-  <div id="sky"></div>
-  <canvas></canvas>
-  <div id="shade"></div>
-  <header>
-    <span><b></b>SKY PURSUIT</span><button id="sound">SOUND ON</button>
-  </header>
-  <main>
-    <small>01 &nbsp; / &nbsp; AIR COMBAT</small>
-    <h1>Sky <b>Pursuit</b></h1>
-    <p>
-      Hunt down 12 enemy jets across four sectors. Get them in your sights to
-      open fire.
-    </p>
-    <button id="start">LAUNCH MISSION</button>
-  </main>
-  <footer>
-    <span>WASD / ARROWS &nbsp; · &nbsp; DRAG TO STEER</span
-    ><span id="best"></span>
-  </footer>
-  <div id="hud" hidden>
-    <span id="zone"></span><span id="score"></span><span id="hp"></span
-    ><button id="pause" aria-label="Pause flight">II</button>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142331">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'"><link rel="icon" href="data:,"><title>Sky Pursuit — Cinematic Flight</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#18354b;color:#f6f4ed;font-family:Inter,Arial,sans-serif;user-select:none}
+button,input{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,input:focus-visible{outline:2px solid #ffd298;outline-offset:4px}[hidden]{display:none!important}
+#flightCanvas,.backdrop,.veil{position:fixed;inset:0;width:100%;height:100%}
+#flightCanvas{display:block;touch-action:none;background:radial-gradient(ellipse at 76% 28%,#ffe2ad 0%,#d79876 13%,transparent 34%),linear-gradient(#24456b,#8fb4cb 35%,#f3bd8b 47%,#537f91 70%,#26485a)}
+.backdrop{background:url("./sky-hero.webp") center center/cover no-repeat;pointer-events:none;animation:heroDrift 24s ease-in-out infinite alternate}
+@keyframes heroDrift{from{transform:scale(1)}to{transform:scale(1.035) translate(-.4%,.2%)}}
+@media(prefers-reduced-motion:reduce){.backdrop{animation:none}}
+.veil{background:linear-gradient(90deg,rgba(9,22,35,.87),rgba(13,26,39,.52) 29%,transparent 62%),linear-gradient(0deg,rgba(10,22,34,.77),transparent 24%);pointer-events:none}
+body[data-mode=play] .backdrop,body[data-mode=play] .veil{display:none}
+body[data-mode=pause] .backdrop,body[data-mode=result] .backdrop{display:none}body[data-mode=pause] .veil,body[data-mode=result] .veil{background:#101d2c99}
+.top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:clamp(18px,3vw,42px) clamp(22px,5vw,76px);z-index:2;pointer-events:none}
+.brand{display:flex;align-items:center;gap:11px;font-size:15px;font-weight:800;letter-spacing:.17em;text-transform:uppercase}
+.brand svg{width:35px;height:35px;fill:#ffab63}.top button{pointer-events:auto}
+.ghost,.tool{background:#122335ad;border:1px solid #e4f0ff40;border-radius:8px;padding:11px 15px;font-size:12px;font-weight:700;letter-spacing:.08em;backdrop-filter:blur(12px)}
+.ghost:hover,.tool:hover{background:#2d4359}
+#menu{position:fixed;left:clamp(24px,6vw,96px);top:47%;transform:translateY(-50%);width:min(510px,88vw);z-index:2}
+.eyebrow{display:flex;align-items:center;gap:10px;text-transform:uppercase;font-size:11px;letter-spacing:.22em;font-weight:800;color:#ffb878}
+.eyebrow:before{content:"";width:29px;height:2px;background:#ff9b4a}
+h1{font-size:clamp(58px,7.6vw,124px);line-height:.86;letter-spacing:-.075em;margin:22px 0 23px;font-weight:900;font-style:italic;text-transform:uppercase;text-shadow:0 4px 30px #08162455}
+h1 span{color:#ffac65}
+.desc{max-width:390px;font-size:clamp(15px,1.2vw,19px);line-height:1.55;color:#e6ebef;margin:0 0 25px}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.primary{background:#ff9b4e;color:#142130;border:0;border-radius:8px;padding:16px 27px;font-weight:900;font-size:14px;letter-spacing:.09em;box-shadow:0 4px 24px #e97f3a35}
+.primary:hover{background:#ffb879}.primary:disabled{opacity:.65;cursor:wait}
+#message{font-size:13px;color:#ffe1b7;margin-top:10px;min-height:16px}
+.routes{position:fixed;bottom:clamp(20px,4vw,55px);left:clamp(24px,6vw,96px);right:clamp(24px,6vw,96px);z-index:2}
+.route-label{font-size:10px;font-weight:800;letter-spacing:.2em;color:#e4eaf0;margin-bottom:9px;text-transform:uppercase}
+.route-list{display:flex;gap:8px;flex-wrap:wrap}
+.route{background:#102131aa;border:1px solid #e1ecf33b;border-radius:7px;padding:10px 15px;font-size:12px;font-weight:700;letter-spacing:.06em;backdrop-filter:blur(9px)}
+.route[aria-pressed=true]{color:#ffc38a;border-color:#ffac68;background:#293342d9}
+body[data-mode=pause] .routes,body[data-mode=result] .routes,body[data-mode=loading] .routes{display:none}
+#flightType{margin:0 0 12px}#resultText{color:#ffe0b8;margin:12px 0;line-height:1.6}#trialHud{font:700 12px monospace;margin-top:8px;color:#ffd29e}#boost{touch-action:none}#boost[aria-pressed=true]{background:#a44b1f}
+#pauseTitle{font-size:clamp(45px,7vw,90px);letter-spacing:-.05em}
+body[data-mode=pause] #menu .intro,body[data-mode=result] #menu .intro{display:none}body[data-mode=pause] #flightType,body[data-mode=result] #flightType,body[data-mode=pause] #passControls,body[data-mode=result] #passControls,body[data-mode=loading] #passControls{display:none}
+#hud{position:fixed;top:clamp(74px,9vw,110px);left:clamp(22px,5vw,76px);right:clamp(22px,5vw,76px);display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:2}
+.hud-data{display:flex;gap:22px;background:#10233182;padding:13px 17px;border:1px solid #d4eaff33;border-radius:10px;backdrop-filter:blur(8px)}
+.metric{display:flex;flex-direction:column;gap:4px}.metric small,.hud-zone small{font-size:9px;letter-spacing:.17em;color:#d5e0e8;font-weight:700}.metric strong{font:700 22px monospace}.hud-zone{font-weight:800;letter-spacing:.15em;text-shadow:0 2px 8px #101820}
+#controls{position:fixed;bottom:clamp(15px,3vw,38px);left:clamp(22px,5vw,76px);right:clamp(22px,5vw,76px);z-index:2;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;pointer-events:none}
+.control-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap;pointer-events:auto}
+.throttle{background:#102331aa;border:1px solid #d4eaff33;border-radius:10px;padding:10px 13px;display:flex;align-items:center;gap:9px;font-size:10px;letter-spacing:.12em;font-weight:bold}
+input[type=range]{accent-color:#ffab63;width:105px}.hint{font-size:11px;color:#f3f2e9;text-shadow:0 1px 5px #172332;margin-bottom:10px}
+#quality{font-size:9px;letter-spacing:.14em;color:#d0dce6}
+.reticle{position:fixed;left:50%;top:44%;width:34px;height:34px;transform:translate(-50%,-50%);border:1px solid #ffffff8a;border-radius:50%;z-index:1;pointer-events:none}
+.reticle:after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;background:#fff;border-radius:50%;transform:translate(-50%,-50%)}
+@media(max-width:700px){.backdrop{background-position:62% center}.veil{background:linear-gradient(90deg,#101e30ad,#101e3033 70%),linear-gradient(0deg,#101e30c9,transparent 35%)}#menu{top:42%;width:88vw}h1{font-size:clamp(54px,13vw,88px);margin:14px 0}.desc{font-size:14px;max-width:300px;margin-bottom:15px}.routes{bottom:18px}.route{padding:8px 10px;font-size:10px}.top{padding:15px 20px}.brand{font-size:11px}.brand svg{width:27px;height:27px}.hud-data{gap:10px;padding:8px}.metric strong{font-size:16px}.hint{display:none}#controls{left:10px;right:10px;bottom:12px}.tool,.ghost{padding:9px;font-size:10px}.throttle{padding:8px}input[type=range]{width:65px}}
+@media(max-height:500px){#menu{top:46%}h1{font-size:48px;margin:8px 0}.desc{margin:0 0 8px;font-size:13px}.routes{bottom:8px}.top{padding:8px 20px}.primary{padding:10px 18px}}
+body[data-mode=play] .routes{display:none}
+.throttle{pointer-events:auto;touch-action:none}
+#fire{background:#cf4921;touch-action:none;min-height:46px;min-width:74px}
+#combat{position:fixed;left:50%;bottom:21%;transform:translateX(-50%);background:#07182ed9;color:#ffcf90;padding:9px 14px;border-radius:6px;pointer-events:none;font:bold 13px monospace;text-align:center;white-space:nowrap}
+#flightType{gap:5px}.route{min-height:36px}
+@media(max-height:540px){.desc,.hint,.eyebrow,.route-label,#quality{display:none}#menu{top:49%}#hud{top:50px}.tool{padding:8px}#controls{bottom:8px}.routes{left:6vw}#combat{bottom:19%}}
+@media(max-width:600px){#combat{bottom:26%;font-size:11px}.control-group{justify-content:end}.hud-zone{font-size:10px}.throttle{flex-direction:column}}
+#menu{top:52%;max-height:78dvh;overflow:auto;width:min(560px,90vw)}
+#choose h1{font-size:clamp(40px,6vw,84px)}
+h2{font-size:clamp(22px,3vw,36px);margin:16px 0}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choices button{font-size:18px;text-align:left;padding:19px 16px;min-height:58px;letter-spacing:0}
+.choices small{display:block;margin-top:7px;font:14px/1.4 Arial}
+.back{background:none;border:0;padding:14px 0;text-decoration:underline;font-size:15px}
+@media(max-height:520px){#choose h1{display:none}#menu{top:56%;max-height:76dvh}.choices button{padding:10px;min-height:44px}}
+@media(max-width:500px){.choices{grid-template-columns:1fr}.choices button{padding:13px}}
+</style>
+</head>
+<body data-mode="menu">
+<canvas id="flightCanvas" aria-label="Interactive flight scene"></canvas>
+<div class="backdrop"></div><div class="veil"></div>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1 24 16 39 30 25 25 23 36 20 32 17 36 15 25 1 30 16 16Z"/></svg>Sky Pursuit</div>
+  <button class="ghost" id="sound">SOUND ON</button>
+</header>
+<main id="menu">
+  <section id="choose">
+<div class="eyebrow">Sky Pursuit</div><h1>Choose<br><span>your flight</span></h1>
+<h2>Where do you want to fly?</h2>
+<div class="choices"><button id="all" class="primary">All levels<small>Canyon · City · Ocean · Clouds · Forest</small></button><button id="single" class="ghost">Single level<small>Stay in one environment</small></button></div></section>
+<section id="regions" hidden><div class="eyebrow">Single level</div><h2>Choose your environment</h2>
+<div class="choices"><button class="ghost" data-zone="0">Canyon</button><button class="ghost" data-zone="1">City</button><button class="ghost" data-zone="2">Ocean</button><button class="ghost" data-zone="3">Clouds</button><button class="ghost" data-zone="4">Forest</button></div><button class="back" id="back">Back</button></section>
+<div id="setup" hidden><div class="intro">
+    <button class="back" id="change">Change route</button><div class="eyebrow" id="routeName"></div>
+    <h2>Choose how to play</h2>
+    <p class="desc">Fly with two wingmen. Follow the steering cues, hold Fire when locked, and dodge incoming shots.</p>
   </div>
-  <div id="aim" hidden></div>
-  <script type="module" src="./flight.js"></script>
+  <h1 id="pauseTitle" hidden>Flight paused</h1>
+  <div class="actions" id="flightType">
+    <button class="route" id="battleMode" aria-pressed="true">DOGFIGHT</button><button class="route" id="freeMode" aria-pressed="false">FREE FLIGHT</button>
+    <button class="route" id="trialMode" aria-pressed="false">DAILY TIME TRIAL</button>
+  </div>
+  <div id="resultText" hidden></div>
+  <div class="actions" id="passControls" hidden>
+    <button class="ghost" id="passButton">FLIGHT PASS</button>
+    <button class="route" id="precision" aria-pressed="false" hidden>PRECISION TRIAL</button>
+  </div>
+  <div class="actions">
+    <button class="primary" id="start">START FLIGHT</button>
+    <button class="ghost" id="compat">COMPATIBILITY MODE</button><button class="ghost" id="home" hidden>MENU</button><button class="ghost" id="share" hidden>SHARE RESULT</button>
+  </div>
+  </div><div id="message" role="status" aria-live="polite"></div>
+</main>
+<div id="hud" hidden>
+  <div class="hud-zone"><small>FLIGHT REGION</small><br><span id="zoneName">CANYON</span><div id="trialHud" hidden></div></div>
+  <div class="hud-data">
+    <div class="metric"><small>SPEED · KT</small><strong id="speed">340</strong></div>
+    <div class="metric"><small>ALT · FT</small><strong id="altitude">480</strong></div>
+    <div class="metric"><small>DIST · KM</small><strong id="distance">0.0</strong></div>
+    <small id="stats" style="position:absolute;top:100%;left:0;color:white;background:#081926bb"></small>
+  </div>
+</div>
+<div class="reticle" id="reticle" hidden></div>
+<div id="combat" hidden></div><div id="controls" hidden>
+  <div>
+    <div class="hint">Drag or WASD to steer · F fire · Space boost · C camera</div>
+    <label class="throttle">THROTTLE <input id="throttle" type="range" min="180" max="650" value="340" aria-label="Throttle"></label>
+    <div id="quality"></div>
+  </div>
+  <div class="control-group">
+    <button class="tool" id="fire">FIRE</button><button class="tool" id="boost">BOOST</button><button class="tool" id="camera">CHASE</button><button class="tool" id="flightSound">SOUND ON</button>
+    <button class="tool" id="restart">RESTART</button><button class="tool" id="pause">PAUSE</button>
+  </div>
+</div>
+<script type="module" src="./boot.js"></script>
+</body>
 </html>
