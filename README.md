@@ -2,6 +2,8 @@
 
 [**Play Sky Pursuit**](https://sky-pursuit.wildcape16.chatgpt.site/) · [Open with FPS counter](https://sky-pursuit.wildcape16.chatgpt.site/?stats=1)
 
+[Report a bug](https://github.com/PSivaMallikarjun/Sky-Pursuit/issues/new?title=Bug%20-%20) · [Suggest a feature](https://github.com/PSivaMallikarjun/Sky-Pursuit/issues/new?title=Idea%20-%20) · [Contribute code](#contribute)
+
 ![Sky Pursuit cover art](sky-hero.webp)
 
 Fly a twin-engine fighter through a canyon, a coastal city, open ocean, storm clouds and a pine forest. Choose **All Levels** for the full route or **Single Level** to practice one environment.
@@ -111,3 +113,11 @@ The tests simulate combat, UI events and scene creation. They do not compile GPU
 Physical Android testing is pending. Open the FPS link in Chrome, confirm the renderer label, and record phone model, Android version, browser version and screen resolution. Fly each region for 60 seconds. Record typical and lowest observed FPS, check boost condensation and shadows, and verify fire while steering. Repeat after ten minutes to check thermal slowdown. Test pause, rotation and recovery after switching apps.
 
 Three.js is distributed under the included THREE-LICENSE.
+
+## Contribute
+
+Everyone is welcome to playtest, share ideas or submit changes. You can play without a GitHub account. Sign in to GitHub to participate in issues and pull requests.
+
+- **Playtest** — [Open the FPS build](https://sky-pursuit.wildcape16.chatgpt.site/?stats=1), fly a sector and [share your results](https://github.com/PSivaMallikarjun/Sky-Pursuit/issues/new?title=Playtest%20-%20). Include your device, browser, renderer, sector and frame rate. For sound feedback, mention headphones or speakers and which effects were hard to hear.
+- **Report a bug** — [Check existing issues](https://github.com/PSivaMallikarjun/Sky-Pursuit/issues) first. Include steps to reproduce, expected behavior and what happened. Remove personal information from screenshots.
+- **Submit a change** — [Fork Sky Pursuit](https://github.com/PSivaMallikarjun/Sky-Pursuit/fork), create a branch and follow [Run locally](#run-locally). Run the [tests](#verification), then [open a pull request](https://github.com/PSivaMallikarjun/Sky-Pursuit/compare) against main. Describe what changed and how you tested it.
