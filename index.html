@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,user-scalable=no"
+  /><link rel="icon" href="data:," /><title>Sky Pursuit • Jet Combat</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #152039;
+      color: white;
+      font: bold 13px Arial;
+      touch-action: none;
+      overflow: hidden;
+      user-select: none;
+    }
+    canvas,
+    #sky,
+    #shade,
+    header,
+    main,
+    footer,
+    #hud,
+    #aim {
+      position: absolute;
+    }
+    canvas,
+    #sky,
+    #shade {
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    #sky {
+      background:
+        radial-gradient(
+          circle at 68% 44%,
+          #fffde0 0 2%,
+          #ffcc87 3%,
+          transparent 19%
+        ),
+        linear-gradient(#21436c, #97acbb 24%, #ffae82 42%, #ffdfa3 52%, #826370);
+    }
+    #shade {
+      background:
+        linear-gradient(90deg, #071527df, transparent 65%),
+        linear-gradient(transparent 65%, #071323dd);
+      pointer-events: none;
+    }
+    header,
+    footer,
+    #hud {
+      left: 5%;
+      right: 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      letter-spacing: 2px;
+    }
+    header {
+      top: 5%;
+      font-style: italic;
+      font-size: 16px;
+    }
+    b {
+      color: #ff752e;
+    }
+    header b {
+      display: inline-block;
+      transform: skew(-25deg);
+      background: #ff7028;
+      width: 9px;
+      height: 17px;
+      box-shadow:
+        -12px 0 #ff7028,
+        -24px 0 #ff7028;
+      margin: 0 10px 0 27px;
+      vertical-align: bottom;
+    }
+    main {
+      left: 6%;
+      top: 48%;
+      transform: translateY(-50%);
+    }
+    small,
+    footer,
+    #hud {
+      font: bold 12px monospace;
+      letter-spacing: 2px;
+    }
+    small {
+      color: #ffab65;
+    }
+    h1 {
+      font: italic 1000 min(8vw, 16vh)/0.88 Arial;
+      letter-spacing: -0.055em;
+      margin: 22px 0;
+      text-transform: uppercase;
+      transform: scaleX(0.86);
+      transform-origin: left;
+      text-shadow: 0 5px 25px #10223445;
+    }
+    p {
+      font: 16px/1.6 Arial;
+      color: #edf4ff;
+      margin: 24px 0 32px;
+      max-width: 350px;
+    }
+    button {
+      cursor: pointer;
+      background: #ff742e;
+      border: 0;
+      padding: 18px 32px;
+      color: #101928;
+      font: bold italic 16px Arial;
+      letter-spacing: 1px;
+      clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
+    }
+    button:hover {
+      background: #ffab61;
+    }
+    header button,
+    #pause {
+      background: #10192c99;
+      color: white;
+      border: 1px solid #ffffff66;
+      clip-path: none;
+      padding: 10px 14px;
+      font: bold 12px monospace;
+    }
+    footer {
+      bottom: 5%;
+      font-size: 11px;
+    }
+    #hud {
+      top: 5%;
+      text-shadow: 0 1px 3px black;
+    }
+    #aim {
+      width: 38px;
+      height: 38px;
+      border: 2px solid;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      line-height: 34px;
+      pointer-events: none;
+    }
+    #aim:after {
+      content: "+";
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 700px) {
+      main {
+        top: 17%;
+        transform: none;
+      }
+      h1 {
+        font-size: 13vw;
+        margin: 12px 0;
+      }
+      p {
+        font-size: 14px;
+        max-width: 280px;
+        margin: 14px 0;
+      }
+      footer,
+      #hud {
+        letter-spacing: 0;
+        font-size: 10px;
+      }
+      #shade {
+        background: linear-gradient(#071629bd, transparent 58%, #071629ae);
+      }
+      header {
+        font-size: 13px;
+      }
+    }
+  </style>
+  <div id="sky"></div>
+  <canvas></canvas>
+  <div id="shade"></div>
+  <header>
+    <span><b></b>SKY PURSUIT</span><button id="sound">SOUND ON</button>
+  </header>
+  <main>
+    <small>01 &nbsp; / &nbsp; AIR COMBAT</small>
+    <h1>Sky <b>Pursuit</b></h1>
+    <p>
+      Hunt down 12 enemy jets across four sectors. Get them in your sights to
+      open fire.
+    </p>
+    <button id="start">LAUNCH MISSION　▶</button>
+  </main>
+  <footer>
+    <span>WASD / ARROWS &nbsp; · &nbsp; DRAG TO STEER</span
+    ><span id="best"></span>
+  </footer>
+  <div id="hud" hidden>
+    <span id="zone"></span><span id="score"></span><span id="hp"></span
+    ><button id="pause">II</button>
+  </div>
+  <div id="aim" hidden></div>
+  <script type="module" src="./flight.js"></script>
+</html>
