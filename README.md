@@ -160,3 +160,22 @@ sequenceDiagram
 ```
 
 GET /health reports HTTP liveness. The server partitions results by UTC day, sector and precision, replacing the previous day on the first new score. It retains only distinct times. The Rust checks catch impossible gate transitions and recompute penalties, but cannot prove that a person flew the run. For a competitive launch, add authentication, replay verification and per-client rate limiting. Use TLS at the public ingress.
+
+
+### Leaderboard request limits
+
+The API accepts up to 120 submissions per peer IP per UTC-aligned minute.
+Excess requests receive HTTP 429 and a Retry-After header. The limiter keeps
+at most 4,096 peer entries per window and rejects new peers when full.
+It uses the connection address and ignores forwarded headers. Behind a reverse
+proxy, clients share the proxy's limit unless the deployment adds a trusted
+edge rate limiter. Limits are per process and reset on restart.
+
+Run backend unit tests with Go 1.24 and Rust 1.85 or newer.
+
+```sh
+cd backend
+go test -race ./...
+rustc --test scorer.rs -o /tmp/sky-scorer-test
+/tmp/sky-scorer-test
+```
